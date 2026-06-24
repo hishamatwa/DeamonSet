@@ -1,0 +1,88 @@
+# Kubernetes DaemonSet Lab
+
+## Overview
+
+This project demonstrates how a Kubernetes DaemonSet works using Fluentd as a log collector.
+
+A DaemonSet ensures that one Pod runs on every eligible node in the cluster. It is commonly used for node-level services such as logging agents, monitoring agents, storage daemons, and network plugins.
+
+## What This Lab Does
+
+This lab deploys Fluentd as a DaemonSet.
+
+Each Fluentd Pod mounts the node `/var/log` directory into the container, so it can access logs from the node where it is running.
+
+## Files
+
+```text
+manifests/fluentd-daemonset.yaml
+```
+
+## Kubernetes Objects Used
+
+* Namespace
+* DaemonSet
+* Tolerations
+* hostPath volume
+* Resource requests and limits
+
+## Commands Used
+
+Create the namespace:
+
+```bash
+kubectl create namespace daemonset-lab
+```
+
+Apply the DaemonSet:
+
+```bash
+kubectl apply -f manifests/fluentd-daemonset.yaml
+```
+
+Check the DaemonSet:
+
+```bash
+kubectl get ds -n daemonset-lab
+```
+
+Check the Pods:
+
+```bash
+kubectl get pods -n daemonset-lab -o wide
+```
+
+Verify that the Pod can access node logs:
+
+```bash
+kubectl exec -n daemonset-lab -it fluentd-logging-snzqv -- ls /var/log | head
+```
+
+## Result
+
+The DaemonSet was created successfully:
+
+```text
+NAME              DESIRED   CURRENT   READY   UP-TO-DATE   AVAILABLE
+fluentd-logging   1         1         1       1            1
+```
+
+The Fluentd Pod was running on the available Ready node:
+
+```text
+NAME                    READY   STATUS    NODE
+fluentd-logging-snzqv   1/1     Running   master-node
+```
+
+## Notes
+
+At first, the Fluentd image could not be pulled because the VM had no working internet route.
+
+After fixing VMware NAT networking, DNS, and the default route, the image was pulled successfully from `quay.io`, and the DaemonSet Pod became Running.
+
+## Summary
+
+DaemonSet = one Pod on every eligible node.
+
+This is why DaemonSet is suitable for log collectors like Fluentd, because every node needs its own logging agent.
+
